@@ -17,20 +17,26 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{
-  width:100%;height:100%;overflow:hidden;
+  width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;
   background:var(--bg);color:var(--ink);
   font-family:"Manrope","Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
-  user-select:none;-webkit-user-select:none;
+  scroll-behavior:smooth;
 }
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 svg{display:block}
 input,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
 .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
 
-/* ===== FIXED 1600×893 COVER CANVAS (§2) ===== */
+/* ===== HERO VIEWPORT & FIXED 1600×893 COVER CANVAS (§2) ===== */
+#heroStage{
+  position:relative;width:100%;height:100svh;min-height:620px;
+  overflow:hidden;background:var(--bg);
+  user-select:none;-webkit-user-select:none;
+}
 #scene{
-  position:fixed;left:50%;top:50%;
+  position:absolute;left:50%;top:50%;
   width:1600px;height:893px;
   transform-origin:50% 50%;
   overflow:hidden;
@@ -519,16 +525,474 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
 }
 #rwToast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ===== SCROLL CUE & STICKY WEBSITE NAV ===== */
+#scrollCue{
+  position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+  z-index:25;display:inline-flex;align-items:center;gap:8px;
+  height:34px;padding:0 16px;border-radius:99px;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(23,24,28,.16);
+  box-shadow:0 10px 28px -12px rgba(23,24,28,.28);
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+  white-space:nowrap;transition:opacity .35s var(--ease),background .2s,color .2s;
+  animation:cueFloat 2.8s ease-in-out infinite;
+}
+#scrollCue:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+#scrollCue.hide{opacity:0;pointer-events:none}
+@keyframes cueFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
+
+#siteNav{
+  position:fixed;top:0;left:0;right:0;height:64px;z-index:55;
+  background:rgba(248,248,250,.88);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(23,24,28,.08);
+  transform:translateY(-100%);opacity:0;pointer-events:none;
+  transition:transform .38s var(--ease),opacity .32s var(--ease);
+}
+#siteNav.vis{transform:translateY(0);opacity:1;pointer-events:auto}
+#scrollProg{
+  position:absolute;top:0;left:0;height:2px;width:0%;
+  background:var(--ink);transition:width .08s linear;
+}
+.sn-in{
+  max-width:1360px;height:100%;margin:0 auto;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+}
+.sn-brand{
+  display:inline-flex;align-items:center;gap:10px;
+  font-weight:800;font-size:14px;letter-spacing:-.02em;white-space:nowrap;
+}
+.sn-disc{
+  width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 18%,#17181c 20% 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);
+}
+.sn-links{display:flex;align-items:center;gap:22px}
+.sn-links a{
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;color:rgba(23,24,28,.62);
+  white-space:nowrap;transition:color .2s;
+}
+.sn-links a:hover{color:var(--ink)}
+.sn-right{display:flex;align-items:center;gap:10px}
+.sn-np{
+  display:inline-flex;align-items:center;gap:8px;
+  height:32px;padding:0 10px 0 4px;border-radius:99px;
+  border:1px solid rgba(23,24,28,.14);background:#fff;
+  max-width:210px;
+}
+.sn-np img{width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.sn-np-meta{min-width:0;text-align:left;line-height:1.1}
+.sn-np-meta b{display:block;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-np-meta span{display:block;font-family:"JetBrains Mono",monospace;font-size:8px;color:rgba(23,24,28,.5);text-transform:uppercase}
+.sn-np-btn{
+  width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;
+  display:grid;place-items:center;flex-shrink:0;
+}
+.sn-np-btn svg{width:9px;height:9px}
+.sn-pill{
+  height:32px;padding:0 12px;border-radius:6px;
+  border:1px solid rgba(23,24,28,.18);background:#fff;
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.sn-pill:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sn-pill.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sn-pill.pri:hover{opacity:.88}
+
+/* ===== FULL WEBSITE SECTIONS ===== */
+#siteMain{position:relative;background:#f6f6f8;color:var(--ink);z-index:2}
+.rw-wrap{max-width:1360px;margin:0 auto;padding:0 36px}
+.rw-section{padding:96px 0;position:relative}
+.rw-section.white{background:#fff;border-top:1px solid rgba(23,24,28,.07);border-bottom:1px solid rgba(23,24,28,.07)}
+.rw-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:rgba(23,24,28,.54);
+  margin-bottom:14px;
+}
+.rw-kicker::before{content:"";width:18px;height:1px;background:currentColor}
+.rw-h2{
+  font-size:clamp(32px,4.2vw,54px);font-weight:800;line-height:1.02;
+  letter-spacing:-.035em;
+}
+.rw-lead{
+  font-size:15.5px;line-height:1.65;color:rgba(23,24,28,.64);
+  max-width:560px;
+}
+
+/* Scroll reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .75s var(--ease)}
+.rv.in{opacity:1;transform:translateY(0)}
+.rv.d1{transition-delay:.07s}.rv.d2{transition-delay:.14s}.rv.d3{transition-delay:.21s}
+
+/* Shared website buttons (prefixed to avoid collisions) */
+.rw-btn,.rw-btn-sec{
+  height:34px;padding:0 13px;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+  transition:background .2s,color .2s,border-color .2s,transform .18s;
+}
+.rw-btn{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.rw-btn:hover{opacity:.86;transform:translateY(-1px)}
+.rw-btn-sec{background:#fff;color:var(--ink);border:1px solid rgba(23,24,28,.18)}
+.rw-btn-sec:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* Section 1: Marquee + Manifesto */
+.rw-marquee{
+  background:var(--ink);color:#fff;overflow:hidden;
+  padding:15px 0;white-space:nowrap;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.rw-mq-track{
+  display:inline-flex;gap:34px;
+  font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;
+  animation:rwMq 32s linear infinite;
+}
+@keyframes rwMq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mani-grid{
+  display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:end;
+  padding-bottom:64px;border-bottom:1px solid rgba(23,24,28,.09);
+}
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-top:46px;
+}
+.kpi-card{padding-right:16px}
+.kpi-num{
+  font-size:clamp(38px,4vw,56px);font-weight:800;letter-spacing:-.04em;
+  line-height:1;font-variant-numeric:tabular-nums;
+}
+.kpi-lbl{
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(23,24,28,.54);margin-top:10px;
+}
+
+/* Section 2: Interactive 44-LP Pressings Grid */
+.shop-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:14px;margin:34px 0 28px;
+}
+.shop-filters{display:flex;flex-wrap:wrap;gap:6px}
+.shop-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shop-search,.shop-sort{
+  display:block;height:34px;line-height:34px;padding:0 12px;border-radius:7px;
+  border:1px solid rgba(23,24,28,.16);background:#fff;font-size:12px;outline:none;
+  vertical-align:middle;margin:0;
+}
+.shop-search{width:240px}
+.shop-sort{line-height:normal;min-width:144px;width:auto;white-space:nowrap;padding:0 10px 0 12px}
+.shop-search:focus,.shop-sort:focus{border-color:var(--ink)}
+.lp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.lp-card{
+  background:#fff;border:1px solid rgba(23,24,28,.08);border-radius:12px;
+  padding:14px;display:flex;flex-direction:column;gap:12px;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .3s;
+}
+.lp-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 22px 46px -22px rgba(23,24,28,.22);
+  border-color:rgba(23,24,28,.18);
+}
+.lp-art{
+  position:relative;aspect-ratio:1/1;border-radius:7px;overflow:hidden;
+  display:flex;align-items:center;background:#ececef;
+}
+.lp-sleeve{
+  position:relative;width:100%;height:100%;border-radius:7px;object-fit:cover;
+  z-index:2;box-shadow:0 10px 22px -12px rgba(23,24,28,.35);
+  transition:transform .48s var(--ease);
+}
+.lp-disc{
+  position:absolute;top:6%;right:6%;width:88%;height:88%;border-radius:50%;
+  background:
+    radial-gradient(circle,#eceae5 0 4%,var(--dc,#17181c) 4.5% 24%,#111 25% 100%),
+    repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1px,transparent 1px 3.5px);
+  z-index:1;transform:translateX(-12%) rotate(0deg);opacity:0;
+  transition:transform .54s var(--ease),opacity .28s ease;
+  pointer-events:none;
+}
+.lp-card:hover .lp-sleeve{transform:translateX(-22%)}
+.lp-card:hover .lp-disc{opacity:1;transform:translateX(2%) rotate(54deg)}
+.lp-meta{display:flex;flex-direction:column;gap:3px}
+.lp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lp-title{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.lp-price{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;white-space:nowrap}
+.lp-sub{font-size:12px;color:rgba(23,24,28,.58)}
+.lp-acts{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:6px;margin-top:auto;padding-top:4px}
+.lp-acts button{padding:0 6px;font-size:8.5px}
+.shop-more{margin-top:34px;text-align:center}
+
+/* Section 3: Dark Hi-Fi Acoustic Lab */
+#hifi-lab{background:#131418;color:#f4f3ef;overflow:hidden}
+#hifi-lab .rw-kicker{color:rgba(244,243,239,.56)}
+#hifi-lab .rw-lead{color:rgba(244,243,239,.66)}
+.lab-chain{
+  position:relative;display:grid;grid-template-columns:repeat(4,1fr);
+  gap:16px;margin:40px 0 26px;
+}
+.lab-svg{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;
+}
+.lab-svg path{
+  fill:none;stroke:rgba(244,243,239,.28);stroke-width:1.4;
+  stroke-dasharray:5 6;animation:dashFlow 1.6s linear infinite;
+}
+@keyframes dashFlow{to{stroke-dashoffset:-22}}
+.lab-node{
+  position:relative;z-index:1;text-align:left;padding:18px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.04);
+  transition:border-color .25s,background .25s,transform .25s;
+}
+.lab-node:hover{border-color:rgba(255,255,255,.28);transform:translateY(-2px)}
+.lab-node.on{background:rgba(255,255,255,.11);border-color:#fff}
+.lab-node small{
+  display:block;font-family:"JetBrains Mono",monospace;font-size:9px;
+  letter-spacing:.14em;color:rgba(244,243,239,.52);margin-bottom:8px;
+}
+.lab-node b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.lab-node span{display:block;font-size:11.5px;color:rgba(244,243,239,.56);margin-top:4px}
+
+.lab-grid{display:grid;grid-template-columns:1.3fr .95fr;gap:24px;align-items:stretch}
+.lab-panel{
+  border-radius:14px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.035);padding:24px;
+  display:flex;flex-direction:column;gap:18px;
+}
+#labViz{
+  width:100%;height:190px;display:block;border-radius:9px;
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.07);
+}
+.lab-readout h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.lab-readout p{font-size:13.5px;line-height:1.6;color:rgba(244,243,239,.66)}
+.lab-sliders .mix-row label{color:rgba(244,243,239,.72)}
+.lab-sliders input[type="range"]{accent-color:#f4f3ef}
+.lab-rpm{display:flex;gap:8px}
+.lab-rpm button{
+  flex:1;height:34px;border-radius:7px;
+  border:1px solid rgba(255,255,255,.22);color:#f4f3ef;
+  font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;
+}
+.lab-rpm button.on{background:#f4f3ef;color:#131418;border-color:#f4f3ef}
+.lab-play{
+  height:42px;border-radius:8px;background:#f4f3ef;color:#131418;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;
+  transition:opacity .2s,transform .18s;
+}
+.lab-play:hover{opacity:.9;transform:translateY(-1px)}
+
+/* Section 4: Curated 3-LP Crates */
+.crate-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:42px}
+.bundle-card{
+  background:#fff;border:1px solid rgba(23,24,28,.08);border-radius:14px;
+  padding:24px;display:flex;flex-direction:column;gap:18px;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+}
+.bundle-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -24px rgba(23,24,28,.2)}
+.fan-stack{
+  position:relative;height:185px;display:flex;align-items:center;justify-content:center;
+}
+.fan-stack img{
+  position:absolute;width:138px;height:138px;border-radius:6px;object-fit:cover;
+  box-shadow:0 16px 30px -16px rgba(23,24,28,.45);
+  transition:transform .5s var(--ease);
+}
+.fan-stack img:nth-child(1){transform:translateX(-34px) rotate(-9deg);z-index:1}
+.fan-stack img:nth-child(2){transform:translateY(-6px) scale(1.04);z-index:3}
+.fan-stack img:nth-child(3){transform:translateX(34px) rotate(9deg);z-index:2}
+.bundle-card:hover .fan-stack img:nth-child(1){transform:translateX(-58px) rotate(-14deg)}
+.bundle-card:hover .fan-stack img:nth-child(2){transform:translateY(-12px) scale(1.06)}
+.bundle-card:hover .fan-stack img:nth-child(3){transform:translateX(58px) rotate(14deg)}
+.bundle-list{display:grid;gap:6px;border-top:1px solid rgba(23,24,28,.08);padding-top:14px}
+.bundle-item{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;text-align:left;padding:3px 0;
+  color:rgba(23,24,28,.76);transition:color .18s;
+}
+.bundle-item:hover{color:var(--ink);text-decoration:underline}
+.bundle-foot{
+  margin-top:auto;padding-top:12px;border-top:1px dashed rgba(23,24,28,.16);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.bundle-price b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.bundle-price s{font-size:12px;color:rgba(23,24,28,.42);margin-left:6px}
+
+/* Section 5: Craft Timeline & Goldmine Grade Inspector */
+.craft-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:40px 0 48px}
+.craft-card{
+  background:#fff;border:1px solid rgba(23,24,28,.08);border-radius:12px;
+  padding:22px;display:flex;flex-direction:column;gap:10px;
+}
+.craft-card small{
+  font-family:"JetBrains Mono",monospace;font-size:10px;
+  letter-spacing:.14em;color:rgba(23,24,28,.46);
+}
+.craft-card h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.craft-card p{font-size:13px;line-height:1.6;color:rgba(23,24,28,.62)}
+.grade-box{
+  background:#fff;border:1px solid rgba(23,24,28,.09);border-radius:14px;padding:28px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;
+}
+.grade-tabs{display:flex;gap:8px}
+.g-tab{
+  width:56px;height:44px;border-radius:8px;border:1px solid rgba(23,24,28,.18);
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;
+  transition:background .2s,color .2s,border-color .2s;
+}
+.g-tab.on,.g-tab:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grade-copy h4{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.grade-copy p{font-size:13.5px;color:rgba(23,24,28,.62);line-height:1.55}
+.grade-stat{text-align:right;white-space:nowrap}
+.grade-stat b{display:block;font-size:34px;font-weight:800;line-height:1}
+.grade-stat small{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.12em;color:rgba(23,24,28,.5)}
+
+/* Section 6: Listening Rooms & Booking */
+.visit-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;margin-top:40px;align-items:start}
+.room-list{display:grid;gap:14px}
+.room-card{
+  background:#f6f6f8;border:1px solid rgba(23,24,28,.08);border-radius:12px;
+  padding:20px 22px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+}
+.room-card h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.room-card p{font-size:13px;color:rgba(23,24,28,.6);margin-top:4px;line-height:1.5}
+.room-badge{
+  font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;padding:5px 9px;border-radius:99px;
+  border:1px solid rgba(23,24,28,.16);background:#fff;white-space:nowrap;
+}
+.book-card{
+  background:#fff;border:1px solid rgba(23,24,28,.1);border-radius:14px;
+  padding:26px;box-shadow:0 20px 44px -26px rgba(23,24,28,.18);
+}
+.book-card h3{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.book-card > p{font-size:12.5px;color:rgba(23,24,28,.58);margin-bottom:18px}
+.book-form{display:grid;gap:10px}
+.book-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.book-form label{
+  display:block;font-family:"JetBrains Mono",monospace;font-size:9px;
+  letter-spacing:.1em;text-transform:uppercase;color:rgba(23,24,28,.54);margin-bottom:4px;
+}
+
+/* Section 7: Footer */
+#footer{background:#131418;color:#f4f3ef;padding:72px 0 42px}
+.ft-top{
+  display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;
+  padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.1);
+}
+.ft-top h3{font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.03em;margin-bottom:8px}
+.ft-top p{font-size:13.5px;color:rgba(244,243,239,.62);max-width:440px}
+.ft-news{display:flex;gap:8px}
+.ft-news input{
+  flex:1;height:42px;padding:0 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);
+  color:#fff;font-size:13px;outline:none;
+}
+.ft-news input::placeholder{color:rgba(244,243,239,.45)}
+.ft-news button{
+  height:42px;padding:0 18px;border-radius:8px;background:#f4f3ef;color:#131418;
+  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;
+}
+.ft-cols{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:28px;
+  padding:42px 0 36px;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.ft-cols h4{
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(244,243,239,.48);margin-bottom:14px;
+}
+.ft-cols a,.ft-cols button{
+  display:block;font-size:13px;color:rgba(244,243,239,.78);
+  padding:4px 0;text-align:left;transition:color .2s;
+}
+.ft-cols a:hover,.ft-cols button:hover{color:#fff}
+.ft-bot{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:14px;padding-top:24px;
+  font-family:"JetBrains Mono",monospace;font-size:10px;color:rgba(244,243,239,.48);
+}
+.ft-status{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.14);
+}
+.ft-status i{width:6px;height:6px;border-radius:50%;background:#4ade80}
+
+/* Responsive Breakpoints */
+@media (max-width:1120px){
+  .lp-grid{grid-template-columns:repeat(2,1fr)}
+  .lab-chain,.craft-grid{grid-template-columns:repeat(2,1fr)}
+  .lab-svg{display:none}
+  .crate-grid{grid-template-columns:1fr 1fr}
+  .grade-box{grid-template-columns:1fr;gap:18px}
+  .grade-stat{text-align:left}
+  .sn-links{display:none}
+}
+@media (max-width:860px){
+  .rw-wrap{padding:0 20px}
+  .rw-section{padding:64px 0}
+  .mani-grid,.lab-grid,.visit-grid,.ft-top{grid-template-columns:1fr;gap:28px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:20px}
+  .crate-grid{grid-template-columns:1fr}
+  .ft-cols{grid-template-columns:repeat(2,1fr)}
+  .sn-in{padding:0 14px;gap:8px}
+  .sn-np{display:none}
+  .sn-brand{font-size:12px}
+  .sn-pill{padding:0 9px;font-size:8.5px;height:28px}
+}
+@media (max-width:560px){
+  .lp-grid{grid-template-columns:1fr}
+  .lab-chain,.craft-grid,.book-row{grid-template-columns:1fr}
+  .ft-news{flex-direction:column}
+  .shop-search{width:100%}
+  .room-card{grid-template-columns:1fr}
+  #scrollCue{font-size:8.5px;padding:0 12px;height:30px;bottom:14px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
     transition-duration:.01s!important;
     animation-duration:.01s!important;
   }
+  .rv{opacity:1!important;transform:none!important}
 }
 </style>
 </head>
 <body>
 
+<!-- ===== STICKY NAVIGATION (REVEALS ON SCROLL) ===== -->
+<nav id="siteNav" aria-label="Primary website navigation">
+  <div id="scrollProg" aria-hidden="true"></div>
+  <div class="sn-in">
+    <a href="#heroStage" class="sn-brand"><span class="sn-disc" aria-hidden="true"></span>RECORD WALL</a>
+    <div class="sn-links">
+      <a href="#pressings">Pressings</a>
+      <a href="#hifi-lab">Acoustic Lab</a>
+      <a href="#crates">Crates</a>
+      <a href="#craft">Craft</a>
+      <a href="#visit">Visit</a>
+    </div>
+    <div class="sn-right">
+      <div class="sn-np" id="snNow">
+        <img id="snThumb" alt="">
+        <div class="sn-np-meta">
+          <b id="snTitle">Profile in Grey</b>
+          <span id="snSub">Ready to spin</span>
+        </div>
+        <button type="button" class="sn-np-btn" id="snPlayBtn" aria-label="Play or pause current record">
+          <svg id="snPlayIcon" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l9 5.5-9 5.5V2.5z"/></svg>
+        </button>
+      </div>
+      <button type="button" class="sn-pill" id="snAudioBtn">Audio</button>
+      <button type="button" class="sn-pill pri" id="snCrateBtn">Crate (0)</button>
+    </div>
+  </div>
+</nav>
+
+<section id="heroStage" aria-label="Interactive Living-Room Record Wall">
 <div id="scene">
   <img id="roomImg" alt="Bright minimalist white living room with vinyl ledge" src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261130_090202_4d0fafbd-23da-4c57-9c79-70ab572912b6.png&w=2400&q=88">
 
@@ -646,6 +1110,275 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
   <div id="shelfShadow" aria-hidden="true"></div>
   <div id="shelf" aria-label="44 vinyl record spines"></div>
 </div>
+
+<button type="button" id="scrollCue" aria-label="Scroll to full Record Wall catalog and listening room">↓ Explore Pressings &amp; Listening Room</button>
+</section>
+
+<!-- ===== FULL 7-SECTION ARCHITECTURAL WEBSITE ===== -->
+<main id="siteMain">
+  <!-- 1. Marquee + Editorial Manifesto & KPI Counters -->
+  <div class="rw-marquee" aria-hidden="true">
+    <div class="rw-mq-track">
+      <span>180g Audiophile Pressings</span><span>·</span>
+      <span>44 Archive Spines</span><span>·</span>
+      <span>Daylight White Wall Projection</span><span>·</span>
+      <span>Live Web Audio Synthesizer</span><span>·</span>
+      <span>Insured Worldwide Mailers</span><span>·</span>
+      <span>180g Audiophile Pressings</span><span>·</span>
+      <span>44 Archive Spines</span><span>·</span>
+      <span>Daylight White Wall Projection</span><span>·</span>
+      <span>Live Web Audio Synthesizer</span><span>·</span>
+      <span>Insured Worldwide Mailers</span><span>·</span>
+    </div>
+  </div>
+
+  <section id="manifesto" class="rw-section white">
+    <div class="rw-wrap">
+      <div class="mani-grid rv">
+        <div>
+          <div class="rw-kicker">01 · Philosophy</div>
+          <h2 class="rw-h2">Sound you can live with, pressed in 180 grams.</h2>
+        </div>
+        <p class="rw-lead">Record Wall pairs a serene, sunlit living-room interface with an archival vinyl storefront. Every spine on the white ledge pulls directly into a real-time Web Audio turntable — with zero background clutter, authentic Goldmine grading, and heavyweight tip-on sleeves shipped straight to your door.</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card rv"><div class="kpi-num" data-count="44">0</div><div class="kpi-lbl">Curated Archive Spines</div></div>
+        <div class="kpi-card rv d1"><div class="kpi-num" data-count="12">0</div><div class="kpi-lbl">Illustrated Hero Editions</div></div>
+        <div class="kpi-card rv d2"><div class="kpi-num" data-count="180" data-suffix="g">0g</div><div class="kpi-lbl">Virgin Audiophile Vinyl</div></div>
+        <div class="kpi-card rv d3"><div class="kpi-num">33⅓</div><div class="kpi-lbl">RPM Live Synth Engine</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Interactive 44-LP Pressings Shop Grid -->
+  <section id="pressings" class="rw-section">
+    <div class="rw-wrap">
+      <div class="rv">
+        <div class="rw-kicker">02 · The Pressings</div>
+        <h2 class="rw-h2">Browse all 44 records on the shelf.</h2>
+      </div>
+      <div class="shop-bar rv d1">
+        <div class="shop-filters" id="shopFilters"></div>
+        <div class="shop-ctrl">
+          <input class="shop-search" id="shopSearch" placeholder="Search album, artist, or track...">
+          <select class="shop-sort" id="shopSort" aria-label="Sort pressings">
+            <option value="shelf">Shelf Order</option>
+            <option value="price-asc">Price: Low–High</option>
+            <option value="price-desc">Price: High–Low</option>
+            <option value="year-desc">Newest First</option>
+          </select>
+        </div>
+      </div>
+      <div class="lp-grid" id="lpGrid"></div>
+      <div class="shop-more">
+        <button type="button" class="rw-btn-sec" id="shopMoreBtn" style="height:40px;padding:0 22px">Show All 44 Pressings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Dark Architectural Hi-Fi Acoustic Lab -->
+  <section id="hifi-lab" class="rw-section">
+    <div class="rw-wrap">
+      <div class="rv">
+        <div class="rw-kicker">03 · Acoustic Lab</div>
+        <h2 class="rw-h2">Analog signal path, rendered live.</h2>
+        <p class="rw-lead" style="margin-top:14px">Every album pulled from the wall routes through a zero-MP3 Web Audio synthesizer with filtered vinyl surface crackle, low-pass tube warmth, and a real-time FFT spectrum analyser.</p>
+      </div>
+
+      <div class="lab-chain rv d1" id="labChain">
+        <svg class="lab-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M125 50 L375 50 L625 50 L875 50"/>
+        </svg>
+        <button type="button" class="lab-node on" data-node="0"><small>NODE 01</small><b>180g Microgroove</b><span>Deep-cut lacquer noise floor</span></button>
+        <button type="button" class="lab-node" data-node="1"><small>NODE 02</small><b>Carbon Tonearm</b><span>Low-mass anti-skate pivot</span></button>
+        <button type="button" class="lab-node" data-node="2"><small>NODE 03</small><b>Class-A Tube Pre</b><span>Warmth low-pass harmonics</span></button>
+        <button type="button" class="lab-node" data-node="3"><small>NODE 04</small><b>White Wall Optics</b><span>Daylight-locked projection UI</span></button>
+      </div>
+
+      <div class="lab-grid rv d2">
+        <div class="lab-panel">
+          <canvas id="labViz" width="720" height="190" aria-label="Live Web Audio frequency visualizer"></canvas>
+          <div class="lab-readout">
+            <h3 id="labNodeTitle">01 · 180g Microgroove Master</h3>
+            <p id="labNodeDesc">Pressed on heavyweight virgin compound for low rumble and crisp stereo separation. Our noise-floor generator blends sparse impulse pops with pink-weighted tape hiss for tactile room presence.</p>
+          </div>
+        </div>
+        <div class="lab-panel lab-sliders">
+          <div>
+            <div class="mix-row">
+              <label><span>Master Volume</span><b id="labVolLbl">45%</b></label>
+              <input type="range" min="0" max="1" step="0.01" value="0.45" id="labVol">
+            </div>
+            <div class="mix-row">
+              <label><span>Vinyl Crackle</span><b id="labCrackLbl">25%</b></label>
+              <input type="range" min="0" max="1" step="0.01" value="0.25" id="labCrack">
+            </div>
+            <div class="mix-row" style="margin-bottom:0">
+              <label><span>Tube Warmth (LPF)</span><b id="labWarmLbl">950 Hz</b></label>
+              <input type="range" min="320" max="3200" step="20" value="950" id="labWarm">
+            </div>
+          </div>
+          <div class="lab-rpm">
+            <button type="button" class="on" id="labRpm33">33⅓ RPM</button>
+            <button type="button" id="labRpm45">45 RPM</button>
+          </div>
+          <button type="button" class="lab-play" id="labPlayBtn">Play Studio Preview</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Curated 3-LP Collector Crates -->
+  <section id="crates" class="rw-section white">
+    <div class="rw-wrap">
+      <div class="rv">
+        <div class="rw-kicker">04 · Curated Crates</div>
+        <h2 class="rw-h2">Three-LP sets, 12% bundle savings.</h2>
+        <p class="rw-lead" style="margin-top:12px">Hand-sequenced listening stacks grouped by room lighting, tempo, and mood. Hover any stack to fan out the sleeves or click a title to spin it on the wall.</p>
+      </div>
+      <div class="crate-grid" id="crateGrid"></div>
+    </div>
+  </section>
+
+  <!-- 5. Pressing Process & Goldmine Grade Inspector -->
+  <section id="craft" class="rw-section">
+    <div class="rw-wrap">
+      <div class="rv">
+        <div class="rw-kicker">05 · Craft &amp; Grading</div>
+        <h2 class="rw-h2">Every jacket inspected under daylight.</h2>
+      </div>
+      <div class="craft-grid">
+        <div class="craft-card rv"><small>STEP 01</small><h3>Half-Speed Lacquer Cut</h3><p>Masters cut at 16⅔ RPM allow the sapphire stylus double the time to trace high-frequency inner grooves cleanly.</p></div>
+        <div class="craft-card rv d1"><small>STEP 02</small><h3>180g Virgin Press</h3><p>Zero recycled regrind keeps the noise floor whisper-quiet across soft acoustic intros and ambient tails.</p></div>
+        <div class="craft-card rv d2"><small>STEP 03</small><h3>Heavy Tip-On Sleeves</h3><p>420gsm uncoated board wrapped in printed matte linen paper with anti-static archival inner liners.</p></div>
+        <div class="craft-card rv d3"><small>STEP 04</small><h3>Optical &amp; Acoustic QC</h3><p>Each pressing is play-graded and corner-checked before earning its Goldmine badge on the living-room shelf.</p></div>
+      </div>
+
+      <div class="grade-box rv">
+        <div class="grade-tabs" id="gradeTabs">
+          <button type="button" class="g-tab" data-g="M">M</button>
+          <button type="button" class="g-tab on" data-g="NM">NM</button>
+          <button type="button" class="g-tab" data-g="VG+">VG+</button>
+          <button type="button" class="g-tab" data-g="VG">VG</button>
+        </div>
+        <div class="grade-copy">
+          <h4 id="gTitle">Near Mint (NM) — Collector Standard</h4>
+          <p id="gDesc">Played once or twice with zero audible ticks, full original gloss, sharp spine typography, and unmarked corners.</p>
+        </div>
+        <div class="grade-stat">
+          <b id="gCount">14</b>
+          <small>PRESSINGS IN ARCHIVE</small><br>
+          <button type="button" class="rw-btn-sec" id="gFilterBtn" style="margin-top:10px">Filter These LPs</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Listening Rooms & Private Session Booking -->
+  <section id="visit" class="rw-section white">
+    <div class="rw-wrap">
+      <div class="rv">
+        <div class="rw-kicker">06 · Listening Rooms</div>
+        <h2 class="rw-h2">Hear the collection in person.</h2>
+      </div>
+      <div class="visit-grid">
+        <div class="room-list rv">
+          <div class="room-card">
+            <div><h3>Copenhagen — Bredgade 42</h3><p>Diffused birch-panel room · Horn monitors · Tue–Sun 11:00–19:00</p></div>
+            <span class="room-badge">Room 01</span>
+          </div>
+          <div class="room-card">
+            <div><h3>Tokyo — Daikanyama 1-14</h3><p>Tatami-dampened listening loft · Tube monoblocks · Daily 12:00–20:00</p></div>
+            <span class="room-badge">Room 02</span>
+          </div>
+          <div class="room-card">
+            <div><h3>Antwerp — Kloosterstraat 88</h3><p>Daylight white gallery wall · Direct-drive reference deck · Wed–Sun 11:00–18:30</p></div>
+            <span class="room-badge">Room 03</span>
+          </div>
+        </div>
+
+        <div class="book-card rv d1" id="bookWrap">
+          <h3>Reserve a Listening Session</h3>
+          <p>Complimentary 45-minute private audition with your chosen pressing queued on the reference deck.</p>
+          <form class="book-form" id="bookForm">
+            <div>
+              <label for="bkCity">Listening Room</label>
+              <select class="rw-inp" id="bkCity">
+                <option value="Copenhagen">Copenhagen — Bredgade 42</option>
+                <option value="Tokyo">Tokyo — Daikanyama 1-14</option>
+                <option value="Antwerp">Antwerp — Kloosterstraat 88</option>
+              </select>
+            </div>
+            <div class="book-row">
+              <div><label for="bkDate">Date</label><input class="rw-inp" type="date" id="bkDate" required></div>
+              <div><label for="bkSlot">Time Slot</label>
+                <select class="rw-inp" id="bkSlot">
+                  <option>12:00</option><option>14:30</option><option>16:30</option><option>18:00</option>
+                </select>
+              </div>
+            </div>
+            <div><label for="bkLp">Featured LP to Queue</label><select class="rw-inp" id="bkLp"></select></div>
+            <div class="book-row">
+              <div><label for="bkName">Your Name</label><input class="rw-inp" id="bkName" placeholder="Michael" required></div>
+              <div><label for="bkEmail">Email</label><input class="rw-inp" type="email" id="bkEmail" placeholder="you@domain.com" required></div>
+            </div>
+            <button type="submit" class="rw-btn" style="height:40px;margin-top:4px">Confirm Private Session →</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Pressing Club Newsletter & Architectural Footer -->
+  <footer id="footer">
+    <div class="rw-wrap">
+      <div class="ft-top rv">
+        <div>
+          <h3>Join the Pressing Club.</h3>
+          <p>First notice on limited color represses, private listening evenings, and unlock <strong>HIFI15</strong> for 15% off your next crate.</p>
+        </div>
+        <form class="ft-news" id="newsForm">
+          <input type="email" id="newsEmail" placeholder="you@domain.com" required aria-label="Email address for pressing drops">
+          <button type="submit">Subscribe →</button>
+        </form>
+        <div id="newsMsg" style="grid-column:1/-1;font-family:'JetBrains Mono',monospace;font-size:11px;color:#4ade80;display:none"></div>
+      </div>
+      <div class="ft-cols">
+        <div>
+          <h4>Explore</h4>
+          <a href="#heroStage">Living-Room Wall</a>
+          <a href="#pressings">All 44 Pressings</a>
+          <a href="#crates">Curated 3-LP Crates</a>
+          <a href="#visit">Listening Rooms</a>
+        </div>
+        <div>
+          <h4>Audio &amp; Craft</h4>
+          <a href="#hifi-lab">Hi-Fi Acoustic Lab</a>
+          <a href="#craft">Pressing Process</a>
+          <button type="button" id="ftAudioBtn">Open Room Mixer</button>
+          <button type="button" id="ftLinerBtn">Tracklist &amp; Notes</button>
+        </div>
+        <div>
+          <h4>Collector</h4>
+          <button type="button" id="ftCatalogBtn">44-LP Drawer</button>
+          <button type="button" id="ftCrateBtn">Your Crate</button>
+          <button type="button" id="ftProfileBtn">Michael's Shelf</button>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <a href="https://github.com/AHMEDALIGHORI/record-wall" target="_blank" rel="noopener">GitHub Repository</a>
+          <a href="https://github.com/AHMEDALIGHORI" target="_blank" rel="noopener">@AHMEDALIGHORI</a>
+          <span style="display:block;font-size:12px;color:rgba(244,243,239,.48);padding:4px 0">MIT Open-Source · 2026</span>
+        </div>
+      </div>
+      <div class="ft-bot">
+        <span class="ft-status"><i></i>44 PRESSINGS · WEB AUDIO ENGINE</span>
+        <span>© 2026 Record Wall — Fictional Showcase Brand</span>
+        <button type="button" id="ftTopBtn" style="color:#f4f3ef;letter-spacing:.12em;text-transform:uppercase">↑ Return to Living Room</button>
+      </div>
+    </div>
+  </footer>
+</main>
 
 <!-- Spine Tooltip -->
 <div id="spTip" aria-hidden="true"><b></b><span></span></div>
@@ -848,6 +1581,8 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
     try { localStorage.setItem('rw_crate_v1', JSON.stringify(st.crate)); } catch {}
     const c = st.crate.reduce((s, r) => s + r.qty, 0);
     document.getElementById('openCrateBtn').textContent = `Crate (${c})`;
+    const snCr = document.getElementById('snCrateBtn');
+    if (snCr) snCr.textContent = `Crate (${c})`;
   }
   saveCrate();
 
@@ -878,8 +1613,10 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
   const shelfShadow = document.getElementById('shelfShadow');
   let sceneScale = 1, wallW = 1025, visibleSpines = 44;
 
+  const heroStageEl = document.getElementById('heroStage');
   function fitScene() {
-    const vw = window.innerWidth, vh = window.innerHeight;
+    const vw = heroStageEl.clientWidth || window.innerWidth;
+    const vh = heroStageEl.clientHeight || window.innerHeight;
     sceneScale = Math.max(vw / 1600, vh / 893);
     sceneEl.style.transform = `translate(-50%,-50%) scale(${sceneScale.toFixed(5)})`;
 
@@ -960,13 +1697,15 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
 
   rowWrap.addEventListener('wheel', (e) => {
     if (st.pulledIdx >= 0 || rowWheelLock) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) && !e.shiftKey) return;
     const dl = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (Math.abs(dl) < 10) return;
+    e.preventDefault();
     rowWheelLock = true;
     st.focusIllus = Math.max(0, Math.min(ILLUS.length - 1, st.focusIllus + (dl > 0 ? 1 : -1)));
     positionCoverRow();
     setTimeout(() => { rowWheelLock = false; }, 220);
-  }, { passive:true });
+  }, { passive:false });
 
   /* ===== BUILD 44 SPINES ON LEDGE (§5) ===== */
   const spTip = document.getElementById('spTip');
@@ -1170,8 +1909,8 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
   document.getElementById('plPrev').addEventListener('click', () => stepPulled(-1));
   document.getElementById('plNext').addEventListener('click', () => stepPulled(1));
 
-  /* ===== WEB AUDIO VINYL SYNTHESIZER (§7 + LIVE MIXER) ===== */
-  let actx = null, masterGain = null, crackleGain = null, filterNode = null, arpTimer = null, noiseSrc = null, padOscs = [];
+  /* ===== WEB AUDIO VINYL SYNTHESIZER (§7 + LIVE MIXER + ANALYSER) ===== */
+  let actx = null, masterGain = null, analyser = null, crackleGain = null, filterNode = null, arpTimer = null, noiseSrc = null, padOscs = [];
 
   function startAudio() {
     if (st.pulledIdx < 0) return;
@@ -1185,11 +1924,15 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
       masterGain.gain.setValueAtTime(0.0001, actx.currentTime);
       masterGain.gain.linearRampToValueAtTime(st.audio.vol, actx.currentTime + 1.2);
 
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 128;
+
       filterNode = actx.createBiquadFilter();
       filterNode.type = 'lowpass';
       filterNode.frequency.value = st.audio.warmth;
       filterNode.connect(masterGain);
-      masterGain.connect(actx.destination);
+      masterGain.connect(analyser);
+      analyser.connect(actx.destination);
 
       // Filtered noise vinyl crackle with sparse pops
       const bufSize = actx.sampleRate * 2;
@@ -1254,6 +1997,7 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
     st.playing = false;
     document.body.classList.remove('playing');
     document.getElementById('plIcon').innerHTML = '<path d="M4 2.5l9 5.5-9 5.5V2.5z"/>';
+    if (typeof syncMiniPlayer === 'function') syncMiniPlayer();
     if (masterGain && actx) {
       const mg = masterGain;
       try { mg.gain.cancelScheduledValues(actx.currentTime); mg.gain.linearRampToValueAtTime(0.0001, actx.currentTime + 0.25); } catch {}
@@ -1269,6 +2013,7 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
       document.body.classList.add('playing');
       document.getElementById('plIcon').innerHTML = '<rect x="3.5" y="2.5" width="3.2" height="11"/><rect x="9.3" y="2.5" width="3.2" height="11"/>';
       startAudio();
+      if (typeof syncMiniPlayer === 'function') syncMiniPlayer();
     }
   }
   vinylEl.addEventListener('click', togglePlay);
@@ -1426,20 +2171,24 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
       st.audio.vol = Number(e.target.value);
       if (masterGain && actx) masterGain.gain.setTargetAtTime(st.audio.vol, actx.currentTime, 0.05);
       e.target.previousElementSibling.querySelector('b').textContent = Math.round(st.audio.vol * 100) + '%';
+      if (typeof syncLabSliders === 'function') syncLabSliders();
     });
     document.getElementById('mxCrack').addEventListener('input', (e) => {
       st.audio.crackle = Number(e.target.value);
       if (crackleGain && actx) crackleGain.gain.setTargetAtTime(st.audio.crackle, actx.currentTime, 0.05);
       e.target.previousElementSibling.querySelector('b').textContent = Math.round(st.audio.crackle * 100) + '%';
+      if (typeof syncLabSliders === 'function') syncLabSliders();
     });
     document.getElementById('mxWarm').addEventListener('input', (e) => {
       st.audio.warmth = Number(e.target.value);
       if (filterNode && actx) filterNode.frequency.setTargetAtTime(st.audio.warmth, actx.currentTime, 0.05);
       e.target.previousElementSibling.querySelector('b').textContent = st.audio.warmth + ' Hz';
+      if (typeof syncLabSliders === 'function') syncLabSliders();
     });
     const setRpm = (r) => {
       st.audio.rpm = r;
       document.getElementById('vinylSpin').style.animationDuration = r === 45 ? '1.33s' : '1.8s';
+      if (typeof syncLabSliders === 'function') syncLabSliders();
       if (st.playing) { stopAudio(); togglePlay(); }
       renderAudio();
     };
@@ -1541,8 +2290,381 @@ body.playing .eq i:nth-child(4){animation:eqB .58s ease-in-out .08s infinite}
         • <b>Static Bloom (Glass Canyon)</b> — Only 2 VG+ sleeves remaining.
       </div>
       <div style="margin-top:20px;font-size:10px;color:var(--soft)">©2026 Record Wall · MIT Open-Source Demo</div>`;
-    document.querySelectorAll('[data-hpull]').forEach((b) => b.addEventListener('click', () => { closePanel(); pullRecord(Number(b.dataset.hpull)); }));
+    document.querySelectorAll('[data-hpull]').forEach((b) => b.addEventListener('click', () => { closePanel(); scrollToWallAndPull(Number(b.dataset.hpull)); }));
   }
+
+  /* ===== FULL WEBSITE INTERACTIVITY & SCROLL CHOREOGRAPHY ===== */
+  const siteNav = document.getElementById('siteNav');
+  const scrollProg = document.getElementById('scrollProg');
+  const scrollCue = document.getElementById('scrollCue');
+
+  function scrollToWallAndPull(idx) {
+    if (window.scrollY > 80) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => pullRecord(idx), 320);
+    } else {
+      pullRecord(idx);
+    }
+  }
+
+  function onScroll() {
+    spTip.classList.remove('show');
+    const y = window.scrollY;
+    const h = heroStageEl.clientHeight || 800;
+    siteNav.classList.toggle('vis', y > h * 0.62);
+    scrollCue.classList.toggle('hide', y > 120);
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollProg.style.width = Math.min(100, (y / maxS) * 100).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  scrollCue.addEventListener('click', () => {
+    document.getElementById('manifesto').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // Sticky Nav Mini Now-Playing Sync
+  function syncMiniPlayer() {
+    const idx = st.pulledIdx >= 0 ? st.pulledIdx : RECORDS.findIndex((r) => r.illus && r.illusIdx === st.focusIllus);
+    const rec = RECORDS[idx];
+    document.getElementById('snThumb').src = rec.cover;
+    document.getElementById('snTitle').textContent = rec.title;
+    document.getElementById('snSub').textContent = st.playing ? `Playing · ${st.audio.rpm} RPM` : (st.pulledIdx >= 0 ? 'On turntable' : 'Ready to spin');
+    document.getElementById('snPlayIcon').innerHTML = st.playing
+      ? '<rect x="3.5" y="2.5" width="3.2" height="11"/><rect x="9.3" y="2.5" width="3.2" height="11"/>'
+      : '<path d="M4 2.5l9 5.5-9 5.5V2.5z"/>';
+    const lpBtn = document.getElementById('labPlayBtn');
+    if (lpBtn) lpBtn.textContent = st.playing ? `Pause Preview (${rec.title})` : 'Play Studio Preview';
+  }
+  syncMiniPlayer();
+  const origUpdateMeta = updatePulledMeta;
+  updatePulledMeta = function(rec) { origUpdateMeta(rec); syncMiniPlayer(); };
+
+  document.getElementById('snPlayBtn').addEventListener('click', () => {
+    if (st.pulledIdx < 0) {
+      const idx = RECORDS.findIndex((r) => r.illus && r.illusIdx === st.focusIllus);
+      pullRecord(idx);
+      setTimeout(() => { if (!st.playing) togglePlay(); }, 680);
+    } else togglePlay();
+  });
+  document.getElementById('snAudioBtn').addEventListener('click', () => openPanel('panAudio'));
+  document.getElementById('snCrateBtn').addEventListener('click', () => openPanel('panCrate'));
+
+  // IntersectionObserver for .rv reveals + KPI count-ups
+  let kpiDone = false;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in');
+      if (!kpiDone && en.target.closest('#manifesto')) {
+        kpiDone = true;
+        document.querySelectorAll('[data-count]').forEach((el) => {
+          const target = Number(el.dataset.count);
+          const suf = el.dataset.suffix || '';
+          const t0 = performance.now();
+          const tick = (now) => {
+            const p = Math.min(1, (now - t0) / 1100);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased) + suf;
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          if (reducedMotion) el.textContent = target + suf;
+          else requestAnimationFrame(tick);
+        });
+      }
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.04, rootMargin: '0px 0px -16px 0px' });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+  // Section 2: Interactive 44-LP Pressings Shop Grid
+  const shop = { filter: 'ALL 44', query: '', sort: 'shelf', showAll: false };
+  const SHOP_FILTERS = ['ALL 44', 'ILLUSTRATED 12', 'ARCHIVE 32', 'M', 'NM', 'VG+', 'VG', 'UNDER €25'];
+
+  function renderShop() {
+    document.getElementById('shopFilters').innerHTML = SHOP_FILTERS.map((f) =>
+      `<button type="button" class="fp ${shop.filter === f ? 'on' : ''}" data-sf="${f}">${f}</button>`
+    ).join('');
+    let list = RECORDS.filter((r) => {
+      if (shop.filter === 'ILLUSTRATED 12' && !r.illus) return false;
+      if (shop.filter === 'ARCHIVE 32' && r.illus) return false;
+      if (['M', 'NM', 'VG+', 'VG'].includes(shop.filter) && r.grade !== shop.filter) return false;
+      if (shop.filter === 'UNDER €25' && r.price >= 25) return false;
+      if (shop.query && !(r.title + ' ' + r.artist + ' ' + r.track).toLowerCase().includes(shop.query.toLowerCase())) return false;
+      return true;
+    });
+    if (shop.sort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+    if (shop.sort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+    if (shop.sort === 'year-desc') list = [...list].sort((a, b) => b.year - a.year);
+
+    const isDefault = shop.filter === 'ALL 44' && !shop.query && !shop.showAll;
+    const shown = isDefault ? list.filter((r) => r.illus) : list;
+
+    document.getElementById('lpGrid').innerHTML = shown.map((r) => `
+      <article class="lp-card">
+        <div class="lp-art" style="--dc:${r.color}">
+          <div class="lp-disc" aria-hidden="true"></div>
+          <img class="lp-sleeve" src="${r.cover}" alt="${r.title} by ${r.artist}" loading="lazy">
+        </div>
+        <div class="lp-meta">
+          <div class="lp-top"><h3 class="lp-title">${r.title}</h3><span class="lp-price">€${r.price}</span></div>
+          <div class="lp-sub">${r.artist} · ${r.year} · ${r.grade}</div>
+        </div>
+        <div class="lp-acts">
+          <button type="button" class="rw-btn" data-spull="${r.shelfIdx}">Spin ↑</button>
+          <button type="button" class="rw-btn-sec" data-sliner="${r.shelfIdx}">Tracks</button>
+          <button type="button" class="rw-btn-sec" data-sadd="${r.shelfIdx}">+ Crate</button>
+        </div>
+      </article>`).join('') || `<p style="grid-column:1/-1;text-align:center;color:var(--soft);padding:32px">No records match "${shop.query}".</p>`;
+
+    const moreBtn = document.getElementById('shopMoreBtn');
+    if (shop.filter === 'ALL 44' && !shop.query) {
+      moreBtn.style.display = 'inline-flex';
+      moreBtn.textContent = shop.showAll ? 'Show Featured 12 Only' : 'Show All 44 Pressings';
+    } else moreBtn.style.display = 'none';
+
+    document.querySelectorAll('[data-sf]').forEach((b) => b.addEventListener('click', () => {
+      shop.filter = b.dataset.sf; shop.showAll = true; renderShop();
+    }));
+    document.querySelectorAll('[data-spull]').forEach((b) => b.addEventListener('click', () => scrollToWallAndPull(Number(b.dataset.spull))));
+    document.querySelectorAll('[data-sliner]').forEach((b) => b.addEventListener('click', () => {
+      // Open liner notes specifically for clicked album without mutating st.pulledIdx
+      const targetIdx = Number(b.dataset.sliner);
+      const rec = RECORDS[targetIdx];
+      document.getElementById('lnTitle').textContent = rec.title;
+      document.getElementById('lnSub').textContent = `${rec.artist} · ${rec.year} · ${rec.grade} · €${rec.price}`;
+      document.getElementById('lnBody').innerHTML = `
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">
+          <img src="${rec.cover}" style="width:92px;height:92px;border-radius:7px;object-fit:cover">
+          <div style="font-size:12px;color:var(--soft);line-height:1.5">
+            <b style="color:var(--ink)">180g Audiophile Pressing</b><br>
+            Grade: ${rec.grade} · Catalog #RW-${String(targetIdx + 1).padStart(3, '0')}<br>
+            Sleeve: Heavy matte tip-on jacket
+          </div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;color:var(--soft);margin:8px 0">SIDE A &amp; SIDE B TRACKS</div>
+        ${rec.tracks.map((tr, ti) => `
+          <div class="trk-row ${ti === 0 ? 'on' : ''}" data-sltrk="${ti}">
+            <small>${ti < 3 ? 'A' : 'B'}${(ti % 3) + 1}</small>
+            <b>${tr}</b>
+            <small>${3 + (ti % 3)}:${String(12 + ti * 7).padStart(2, '0')}</small>
+          </div>`).join('')}`;
+      document.getElementById('lnFoot').innerHTML = `<button type="button" class="rw-cta" id="lnAddBtn">Add LP to Crate — €${rec.price}</button>`;
+      document.getElementById('lnAddBtn').addEventListener('click', () => addCrate(targetIdx));
+      rwBack.classList.add('on'); document.getElementById('panLiner').classList.add('open'); openPan = 'panLiner';
+    }));
+    document.querySelectorAll('[data-sadd]').forEach((b) => b.addEventListener('click', () => addCrate(Number(b.dataset.sadd))));
+  }
+  document.getElementById('shopSearch').addEventListener('input', (e) => { shop.query = e.target.value; renderShop(); });
+  document.getElementById('shopSort').addEventListener('change', (e) => { shop.sort = e.target.value; renderShop(); });
+  document.getElementById('shopMoreBtn').addEventListener('click', () => { shop.showAll = !shop.showAll; renderShop(); });
+  renderShop();
+
+  // Section 3: Dark Hi-Fi Acoustic Lab & Live Spectrum Visualizer
+  const LAB_NODES = [
+    ['01 · 180g Microgroove Master', 'Pressed on heavyweight virgin compound for low rumble and crisp stereo separation. Our noise-floor generator blends sparse impulse pops with pink-weighted tape hiss for tactile room presence.'],
+    ['02 · Carbon Fiber Tonearm', 'Low-mass pivot sweeps smoothly from rest (-8°) onto the outer lead-in groove (+27°). Anti-skate balancing locks tracking force evenly across both 33⅓ and 45 RPM playback speeds.'],
+    ['03 · Class-A Tube Preamp', 'A real-time Web Audio biquad low-pass filter shapes harmonic warmth between 320 Hz midnight mellow and 3,200 Hz studio clarity — zero lag while adjusting the slider live.'],
+    ['04 · Daylight White Wall Optics', 'Everything sits on a photolocked Scandinavian plaster wall that stays pure #e9e9ec regardless of which colorful spine is unfolded, letting sleeve artwork carry the full palette.']
+  ];
+  document.querySelectorAll('.lab-node').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.lab-node').forEach((n) => n.classList.remove('on'));
+    btn.classList.add('on');
+    const [t, d] = LAB_NODES[Number(btn.dataset.node)];
+    document.getElementById('labNodeTitle').textContent = t;
+    document.getElementById('labNodeDesc').textContent = d;
+  }));
+
+  function syncLabSliders() {
+    document.getElementById('labVol').value = st.audio.vol;
+    document.getElementById('labVolLbl').textContent = Math.round(st.audio.vol * 100) + '%';
+    document.getElementById('labCrack').value = st.audio.crackle;
+    document.getElementById('labCrackLbl').textContent = Math.round(st.audio.crackle * 100) + '%';
+    document.getElementById('labWarm').value = st.audio.warmth;
+    document.getElementById('labWarmLbl').textContent = st.audio.warmth + ' Hz';
+    document.getElementById('labRpm33').classList.toggle('on', st.audio.rpm === 33.3);
+    document.getElementById('labRpm45').classList.toggle('on', st.audio.rpm === 45);
+  }
+  document.getElementById('labVol').addEventListener('input', (e) => {
+    st.audio.vol = Number(e.target.value);
+    if (masterGain && actx) masterGain.gain.setTargetAtTime(st.audio.vol, actx.currentTime, 0.05);
+    syncLabSliders();
+  });
+  document.getElementById('labCrack').addEventListener('input', (e) => {
+    st.audio.crackle = Number(e.target.value);
+    if (crackleGain && actx) crackleGain.gain.setTargetAtTime(st.audio.crackle, actx.currentTime, 0.05);
+    syncLabSliders();
+  });
+  document.getElementById('labWarm').addEventListener('input', (e) => {
+    st.audio.warmth = Number(e.target.value);
+    if (filterNode && actx) filterNode.frequency.setTargetAtTime(st.audio.warmth, actx.currentTime, 0.05);
+    syncLabSliders();
+  });
+  const setLabRpm = (r) => {
+    st.audio.rpm = r;
+    document.getElementById('vinylSpin').style.animationDuration = r === 45 ? '1.33s' : '1.8s';
+    syncLabSliders();
+    if (st.playing) { stopAudio(); togglePlay(); }
+    syncMiniPlayer();
+  };
+  document.getElementById('labRpm33').addEventListener('click', () => setLabRpm(33.3));
+  document.getElementById('labRpm45').addEventListener('click', () => setLabRpm(45));
+  document.getElementById('labPlayBtn').addEventListener('click', () => {
+    if (st.pulledIdx < 0) {
+      pullRecord(0);
+      setTimeout(() => { if (!st.playing) togglePlay(); }, 680);
+    } else togglePlay();
+  });
+
+  // Live Canvas Visualizer
+  const labCanvas = document.getElementById('labViz');
+  const labCtx = labCanvas.getContext('2d');
+  const freqBins = new Uint8Array(64);
+  let vizPhase = 0;
+  function drawViz() {
+    vizPhase += st.playing ? 0.075 : 0.02;
+    const W = labCanvas.width, H = labCanvas.height;
+    labCtx.clearRect(0, 0, W, H);
+    const bars = 48;
+    const bw = (W - 40) / bars;
+    if (st.playing && analyser) analyser.getByteFrequencyData(freqBins);
+    for (let i = 0; i < bars; i++) {
+      let norm;
+      if (st.playing && analyser) {
+        norm = Math.max(0.12, (freqBins[i % freqBins.length] || 0) / 255);
+      } else {
+        norm = 0.14 + 0.10 * Math.sin(vizPhase + i * 0.34) * Math.sin(vizPhase * 0.5 + i * 0.12);
+      }
+      const bh = Math.max(6, norm * (H - 42));
+      const x = 20 + i * bw;
+      const y = H / 2 - bh / 2;
+      labCtx.fillStyle = st.playing ? `rgba(244,243,239,${0.48 + norm * 0.52})` : 'rgba(244,243,239,0.22)';
+      labCtx.beginPath();
+      labCtx.roundRect(x + 2, y, Math.max(3, bw - 5), bh, 3);
+      labCtx.fill();
+    }
+    requestAnimationFrame(drawViz);
+  }
+  drawViz();
+
+  // Section 4: Curated 3-LP Collector Crates (-12%)
+  const BUNDLES = [
+    { name: 'Morning Daylight Trio', desc: 'Sun-washed acoustic melodies for sunlit plaster walls.', titles: ['Cautionary Bloom', 'Salt Arcade', 'Slow Orbit'] },
+    { name: 'After-Midnight Pressings', desc: 'Low-lit nocturnal jazz, synth fog, and deep bass lines.', titles: ['Profile in Grey', 'Night Swim', 'Static Bloom'] },
+    { name: 'Color Field & Desert', desc: 'High-saturation sleeves tuned for warm analog speakers.', titles: ['Mesa Hours', 'Third Summer', 'Kaleido'] }
+  ];
+  document.getElementById('crateGrid').innerHTML = BUNDLES.map((b, bi) => {
+    const items = b.titles.map((t) => RECORDS.find((r) => r.title === t));
+    const sum = items.reduce((s, r) => s + r.price, 0);
+    const disc = Math.round(sum * 0.88);
+    return `
+      <div class="bundle-card rv d${bi}">
+        <div class="fan-stack">${items.map((r) => `<img src="${r.cover}" alt="${r.title}" loading="lazy">`).join('')}</div>
+        <div>
+          <h3 style="font-size:20px;font-weight:800;letter-spacing:-.02em">${b.name}</h3>
+          <p style="font-size:12.5px;color:rgba(23,24,28,.58);margin-top:4px">${b.desc}</p>
+        </div>
+        <div class="bundle-list">
+          ${items.map((r) => `<button type="button" class="bundle-item" data-bpull="${r.shelfIdx}"><span>${r.title} · ${r.artist}</span><span class="mono" style="font-size:10px">€${r.price}</span></button>`).join('')}
+        </div>
+        <div class="bundle-foot">
+          <div class="bundle-price"><b>€${disc}</b><s>€${sum}</s></div>
+          <button type="button" class="rw-btn" data-badd="${bi}">Add 3-LP Crate</button>
+        </div>
+      </div>`;
+  }).join('');
+  document.querySelectorAll('[data-bpull]').forEach((el) => el.addEventListener('click', () => scrollToWallAndPull(Number(el.dataset.bpull))));
+  document.querySelectorAll('[data-badd]').forEach((el) => el.addEventListener('click', () => {
+    const b = BUNDLES[Number(el.dataset.badd)];
+    b.titles.forEach((t) => {
+      const r = RECORDS.find((x) => x.title === t);
+      const ex = st.crate.find((c) => c.idx === r.shelfIdx);
+      if (ex) ex.qty += 1; else st.crate.push({ idx: r.shelfIdx, qty: 1 });
+    });
+    saveCrate();
+    toast(`Added ${b.name} (3 LPs)`);
+  }));
+
+  // Section 5: Goldmine Grade Inspector
+  const GRADE_INFO = {
+    M: ['Mint (M) — Unplayed Sealed Archive', 'Factory-fresh pressing with zero spindle marks, crisp die-cut corners, and pristine archival inner sleeve.'],
+    NM: ['Near Mint (NM) — Collector Standard', 'Played once or twice with zero audible ticks, full original gloss, sharp spine typography, and unmarked corners.'],
+    'VG+': ['Very Good Plus (VG+) — Warm & Clean', 'Shows faint sleeve hairlines under strong daylight without overpowering quiet acoustic intros or stereo depth.'],
+    VG: ['Very Good (VG) — Authentic Vintage Spin', 'Light surface character between tracks and gentle corner wear — ideal for late-night crackle-rich listening.']
+  };
+  let activeGrade = 'NM';
+  function renderGrade(g) {
+    activeGrade = g;
+    document.querySelectorAll('.g-tab').forEach((t) => t.classList.toggle('on', t.dataset.g === g));
+    const [t, d] = GRADE_INFO[g];
+    document.getElementById('gTitle').textContent = t;
+    document.getElementById('gDesc').textContent = d;
+    document.getElementById('gCount').textContent = RECORDS.filter((r) => r.grade === g).length;
+  }
+  document.querySelectorAll('.g-tab').forEach((t) => t.addEventListener('click', () => renderGrade(t.dataset.g)));
+  document.getElementById('gFilterBtn').addEventListener('click', () => {
+    shop.filter = activeGrade; shop.showAll = true; renderShop();
+    document.getElementById('pressings').scrollIntoView({ behavior: 'smooth' });
+  });
+  renderGrade('NM');
+
+  // Section 6: Listening Room Booking Form
+  const bookWrap = document.getElementById('bookWrap');
+  const origBookHTML = bookWrap.innerHTML;
+  function attachBookForm() {
+    const lpSel = document.getElementById('bkLp');
+    if (lpSel) lpSel.innerHTML = ILLUS.map((a) => `<option value="${a.title}">${a.title} — ${a.artist} (${a.year})</option>`).join('');
+    const dtInp = document.getElementById('bkDate');
+    if (dtInp) dtInp.value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const form = document.getElementById('bookForm');
+    if (!form) return;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const code = 'RW-VISIT-' + Math.floor(1000 + Math.random() * 9000);
+      const city = document.getElementById('bkCity').value;
+      const dt = document.getElementById('bkDate').value;
+      const slot = document.getElementById('bkSlot').value;
+      const lp = document.getElementById('bkLp').value;
+      const name = document.getElementById('bkName').value;
+      bookWrap.innerHTML = `
+        <div style="text-align:center;padding:18px 8px">
+          <div class="mono" style="font-size:10px;letter-spacing:.14em;color:var(--soft)">LISTENING PASS · #${code}</div>
+          <h3 style="font-size:24px;font-weight:800;margin:8px 0">Session Reserved</h3>
+          <p style="font-size:13px;color:rgba(23,24,28,.66);line-height:1.6;margin-bottom:18px">
+            We'll queue <b>${lp}</b> on the reference deck for <b>${name}</b> in <b>${city}</b> on <b>${dt} at ${slot}</b>.
+          </p>
+          <button type="button" class="rw-btn-sec" id="bkResetBtn" style="height:36px;padding:0 18px">Book Another Session</button>
+        </div>`;
+      toast(`Reserved #${code}`);
+      document.getElementById('bkResetBtn').addEventListener('click', () => {
+        bookWrap.innerHTML = origBookHTML;
+        attachBookForm();
+      });
+    });
+  }
+  attachBookForm();
+
+  // Section 7: Newsletter + Footer Shortcuts
+  document.getElementById('newsForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const em = document.getElementById('newsEmail');
+    if (!em.reportValidity()) return;
+    const msg = document.getElementById('newsMsg');
+    msg.style.display = 'block';
+    msg.textContent = `✓ Subscribed (${em.value}). Use promo code HIFI15 at Crate checkout for 15% off.`;
+    em.value = '';
+    toast('Subscribed — Promo HIFI15 unlocked');
+  });
+  document.getElementById('ftAudioBtn').addEventListener('click', () => openPanel('panAudio'));
+  document.getElementById('ftLinerBtn').addEventListener('click', () => openPanel('panLiner'));
+  document.getElementById('ftCatalogBtn').addEventListener('click', () => openPanel('panCatalog'));
+  document.getElementById('ftCrateBtn').addEventListener('click', () => openPanel('panCrate'));
+  document.getElementById('ftProfileBtn').addEventListener('click', () => openPanel('panProfile'));
+  document.getElementById('ftTopBtn').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // Re-observe dynamically created .rv elements inside #crateGrid
+  document.querySelectorAll('#crateGrid .rv').forEach((el) => io.observe(el));
 })();
 </script>
 </body>

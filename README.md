@@ -1,33 +1,39 @@
 <div align="center">
 
 <h1>RECORD WALL</h1>
-<p><strong>Interactive Living-Room Smart-Home Vinyl Wall · 44 Spines · Live Web Audio Turntable</strong></p>
+<p><strong>Full 7-Section Architectural Vinyl Website · Living-Room Wall Hero · Live Web Audio Lab</strong></p>
 
 <p>
   <a href="https://github.com/AHMEDALIGHORI"><img src="https://img.shields.io/badge/Follow-@AHMEDALIGHORI-17181c?style=for-the-badge&logo=github&logoColor=white" alt="Follow @AHMEDALIGHORI" /></a>
   <img src="https://img.shields.io/badge/Zero_Dependencies-HTML%20%2F%20CSS%20%2F%20JS-2c8c84?style=for-the-badge" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Audio-Web_Audio_API-c5141d?style=for-the-badge" alt="Web Audio API" />
+  <img src="https://img.shields.io/badge/Audio-Web_Audio_%2B_FFT_Analyser-c5141d?style=for-the-badge" alt="Web Audio API" />
   <img src="https://img.shields.io/badge/License-MIT-f2d312?style=for-the-badge&logoColor=17181c" alt="MIT License" />
 </p>
 
 <br />
 
-<img src="assets/record-wall-showcase.gif" alt="Record Wall — Interactive Living-Room Vinyl Wall Showcase" width="100%" />
+<img src="assets/record-wall-showcase.gif" alt="Record Wall — Full 7-Section Interactive Vinyl Website Showcase" width="100%" />
 
-<p><em>A single-file minimalist living-room wall interface where 44 vinyl record spines sit flush on a real white ledge, sleeves unfold straight off the shelf with a spinning grooved disc and pivoting tonearm, and every pressing plays live via a procedural Web Audio synthesizer — while the wall stays crisp white.</em></p>
+<p><em>A single-file minimalist living-room vinyl storefront combining a photolocked 44-spine white wall hero with a complete 7-section animated website — complete with live FFT spectrum visualization, hover-peeking vinyl cards, curated 3-LP bundles, Goldmine grading inspector, listening-room session booking, and crate checkout.</em></p>
 
 </div>
 
 ---
 
-## Highlights & Motion Architecture
+## Full 7-Section Architecture
 
-- **Photolocked `1600 × 893` Cover Canvas** — Every wall widget, album cover, and leaning spine stays anchored to the living-room photography across desktop and mobile viewports (`scale = max(vw/1600, vh/893)`).
-- **44 Interleaved Vinyl Spines** — 12 illustrated hero LPs spaced seamlessly through 32 plain archive pressings (`12 + 8×3 + 4×2 = 44`), each with deterministic height (`101–111 px`), micro-lean (`±0.85°`), luminance-matched cream/ink typography, hover lift (`-12 px`) with dark tooltip, and raised pulled state (`-34 px`).
-- **Pull-Out Unfolding Sleeve Animation** — Clicking any spine or focused wall cover launches a 3-keyframe Web Animations API unfold straight from that spine's coordinates, slides a grooved black LP `128 px` right, swings the ink tonearm onto the groove (`-8° → +27°`), and spins the record (`33.3 RPM` or `45 RPM`).
-- **Procedural Geometric SVG Archive Sleeves** — All 32 plain catalog pressings generate unique SVG covers across five graphic motifs (concentric rings, diagonal hatches, horizon sun, dot grid, equalizer bars).
-- **Built-In Web Audio Hi-Fi Synthesizer** — Zero external MP3s: generates real-time warm triangle pad harmonies, seeded 6-note arpeggios per record, and adjustable vinyl crackle with live **Master Volume**, **Crackle**, **Warmth (low-pass cutoff)**, and **33.3 / 45 RPM** controls.
-- **Full Storefront Experience** — Frosted glass drawers for the **44-LP Catalog** (live search + filter pills), **Side A / B Tracklist & Liner Notes**, **Persistent Crate** (`localStorage`, free mailer shipping bar at `€90`, promo codes `VINYL10` / `HIFI15`, demo dispatch slip `#RW-XXXX`), and **Michael's Collector Profile & Pressing Alerts**.
+| # | Section | Highlights |
+|---:|---|---|
+| **00** | **Photolocked Living-Room Hero (`#heroStage`)** | `1600×893` cover-scaled white plaster wall, 12-cover horizontal carousel, 44 leaning spines flush on the ledge, WAAPI unfolding sleeves, grooved spinning LP, pivoting tonearm, and floating scroll cue |
+| **01** | **Marquee & Philosophy (`#manifesto`)** | Infinite monochrome ticker, architectural editorial intro, and scroll-triggered KPI counters (`44` Spines · `12` Illustrated · `180g` Vinyl · `33⅓` RPM) |
+| **02** | **Interactive 44-LP Shop Grid (`#pressings`)** | Live search, filter pills (`ALL 44`, `ILLUSTRATED 12`, `ARCHIVE 32`, `M`, `NM`, `VG+`, `VG`, `UNDER €25`), sort dropdown, **hover-peeking grooved vinyl disc**, and `Spin ↑` / `Tracks` / `+ Crate` actions |
+| **03** | **Dark Hi-Fi Acoustic Lab (`#hifi-lab`)** | Deep charcoal `#131418` studio section with 4 interactive signal-chain nodes, animated dashed SVG path, live HTML5 Canvas FFT spectrum analyser (`AnalyserNode`), synchronized Volume / Crackle / Warmth sliders, and `33⅓` / `45 RPM` switcher |
+| **04** | **Curated 3-LP Crates (`#crates`)** | Three collector bundle sets (*Morning Daylight Trio*, *After-Midnight Pressings*, *Color Field & Desert*) with fanned 3-sleeve stacks that spread on hover and **`−12%` bundle savings** |
+| **05** | **Craft & Goldmine Grade Inspector (`#craft`)** | 4-step pressing process timeline plus interactive `M` / `NM` / `VG+` / `VG` grading tabs with live archive counts and one-click catalog filtering |
+| **06** | **Listening Rooms & Booking (`#visit`)** | Copenhagen, Tokyo, and Antwerp showroom cards plus inline booking form generating a **`#RW-VISIT-XXXX` Listening Pass** |
+| **07** | **Pressing Club & Footer (`#footer`)** | Newsletter signup unlocking promo code **`HIFI15`**, 4-column navigation, live Web Audio status badge, and smooth return-to-wall button |
+
+Plus a frosted **Sticky Top Navigation Bar** (`#siteNav`) with scroll progress bar, section anchors, **Live Mini Now-Playing pill** (Play/Pause synced across hero and lab), `Audio` drawer trigger, and persistent `Crate (N)` button (`localStorage`).
 
 ---
 
@@ -50,22 +56,15 @@
 
 ---
 
-## Controls & Shortcuts
+## Controls & Quick Start
 
 | Action | Control |
 |---|---|
-| Browse featured cover row | Drag left/right, scroll wheel, click side cover |
-| Pull record from wall or ledge | Click focused cover, click any of the 44 spines, or press **Shelf** |
-| Play / pause turntable | Click the **Play / Pause** button or the exposed vinyl disc |
-| Open Hi-Fi Room Audio Mixer | Click the **`18°C · Little bit cloudy`** weather control |
-| Open Catalog / Crate / Alerts | Click **`Catalog`**, **`Crate`**, or the **Bell** icon |
-| Return record to shelf | Click **`Wall`** toggle or the unfolded sleeve |
-
----
-
-## Quick Start
-
-No build step or package manager required. Serve locally with any static HTTP server:
+| Browse featured cover row | Drag left/right, horizontal wheel / Shift+wheel, or click side cover |
+| Pull & spin any LP on the wall | Click focused cover, any of 44 spines, or **`Spin ↑`** from any shop card |
+| Play / pause turntable | Click **Play / Pause** on the wall, sticky nav mini-player, Acoustic Lab, or vinyl disc |
+| Adjust audio & room mixer | Use the **Acoustic Lab** sliders or click **`18°C · Little bit cloudy`** |
+| Promo codes (Crate checkout) | **`VINYL10`** (10% off) · **`HIFI15`** (15% off) |
 
 ```bash
 git clone https://github.com/AHMEDALIGHORI/record-wall.git
@@ -73,17 +72,7 @@ cd record-wall
 python -m http.server 8800
 ```
 
-Then open **`http://localhost:8800/`** in your browser.
-
----
-
-## Tech Stack
-
-- **Layout & Motion:** Vanilla HTML5, CSS3, Web Animations API (`element.animate`)
-- **Typography:** `Manrope` (UI & titles) · `JetBrains Mono` (labels & catalog metadata)
-- **Audio:** Native **Web Audio API** (no external audio files)
-- **State:** `localStorage` persistence for the vinyl crate (`rw_crate_v1`)
-- **Accessibility:** Keyboard-focusable spines, ARIA labels, `prefers-reduced-motion` support
+Open **`http://localhost:8800/`** in your browser. Zero build step, zero npm dependencies.
 
 ---
 
